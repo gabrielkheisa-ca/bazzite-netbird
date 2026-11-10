@@ -2,7 +2,7 @@
 set -euo pipefail
 
 # 1. Remove obsolete packages (GNOME handles rounded corners natively)
-dnf5 remove -y gnome-rounded-blur || true
+dnf5 remove -y gnome-rounded-blur lutris || true
 
 # 2. Create NetBird yum repository configuration
 cat <<'EOF' > /etc/yum.repos.d/netbird.repo
