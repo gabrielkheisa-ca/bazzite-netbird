@@ -60,7 +60,45 @@ d /var/cache/libvirt 0711 root root - -
 d /var/cache/libvirt/qemu 0750 root root - -
 EOF
 
-# 7. Comprehensive cleanup to prevent 30-minute COMMIT bottlenecks
+# 7. Override OS release metadata to report as standard Fedora Workstation
+FEDORA_VER=$(grep -E '^VERSION_ID=' /usr/lib/os-release | cut -d'=' -f2 | tr -d '"')
+FEDORA_CODENAME=$(grep -E '^VERSION_CODENAME=' /usr/lib/os-release | cut -d'=' -f2 | tr -d '"')
+
+cat <<EOF > /usr/lib/os-release
+NAME="Fedora Linux"
+VERSION="${FEDORA_VER} (Workstation Edition)"
+RELEASE_TYPE=stable
+ID=fedora
+VERSION_ID=${FEDORA_VER}
+VERSION_CODENAME="${FEDORA_CODENAME}"
+PLATFORM_ID="platform:f${FEDORA_VER}"
+PRETTY_NAME="Fedora Linux ${FEDORA_VER} (Workstation Edition)"
+ANSI_COLOR="0;38;2;60;110;180"
+LOGO=fedora-logo-icon
+CPE_NAME="cpe:/o:fedoraproject:fedora:${FEDORA_VER}"
+DEFAULT_HOSTNAME="fedora"
+HOME_URL="https://fedoraproject.org/"
+DOCUMENTATION_URL="https://docs.fedoraproject.org/en-US/fedora/f${FEDORA_VER}/"
+SUPPORT_URL="https://ask.fedoraproject.org/"
+BUG_REPORT_URL="https://bugzilla.redhat.com/"
+REDHAT_BUGZILLA_PRODUCT="Fedora"
+REDHAT_BUGZILLA_PRODUCT_VERSION=${FEDORA_VER}
+REDHAT_SUPPORT_PRODUCT="Fedora"
+REDHAT_SUPPORT_PRODUCT_VERSION=${FEDORA_VER}
+VARIANT="Workstation Edition"
+VARIANT_ID=workstation
+EOF
+
+ln -sf ../usr/lib/os-release /etc/os-release
+
+cat <<'EOF' > /etc/issue
+\S
+Kernel \r on an \m (\l)
+
+EOF
+cp /etc/issue /etc/issue.net
+
+# 8. Comprehensive cleanup to prevent 30-minute COMMIT bottlenecks
 dnf5 clean all
 rm -rf \
     /etc/yum.repos.d/netbird.repo \
