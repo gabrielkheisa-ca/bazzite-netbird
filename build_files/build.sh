@@ -47,6 +47,7 @@ dnf5 install -y --nodocs --setopt=tsflags=noscripts \
     libvirt-daemon-kvm \
     libvirt-client \
     qemu-kvm \
+    gocryptfs \
     virt-install
 
 # 5. Enable libvirtd and NetBird via systemd presets
