@@ -5,9 +5,13 @@ on:
     branches:
       - master
   schedule:
-    # Runs independently at 02:00 UTC
+    # Runs independently daily at 02:00 UTC
     - cron: '0 2 * * *'
   workflow_dispatch:
+
+env:
+  REGISTRY: ghcr.io
+  IMAGE_NAME: ${{ github.repository }}
 
 jobs:
   build-latest:
@@ -21,7 +25,13 @@ jobs:
         with:
           ref: master
 
-      # --- YOUR UPDATE & BUILD STEPS FOR :latest ---
+      - name: Free up disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc
+
+      # --- OPTIONAL: ADD ANY PRE-BUILD UPDATE SCRIPTS HERE ---
+      # - name: Run update script
+      #   run: ./update.sh
 
       - name: Push automated updates to master
         run: |
@@ -29,3 +39,30 @@ jobs:
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add .
           git diff --quiet && git diff --staged --quiet || (git commit -m "chore: automated update (latest)" && git push origin master)
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Lowercase repository name for GHCR
+        id: prep
+        run: |
+          echo "image=${REGISTRY}/${IMAGE_NAME,,}" >> $GITHUB_OUTPUT
+
+      - name: Build and push :latest bootc image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: ./Containerfile
+          push: true
+          tags: |
+            ${{ steps.prep.outputs.image }}:latest
+            ${{ steps.prep.outputs.image }}:latest-${{ github.sha }}
+          cache-from: type=gha,scope=latest
+          cache-to: type=gha,mode=max,scope=latest

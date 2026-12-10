@@ -5,7 +5,7 @@ on:
     branches:
       - gaming
   schedule:
-    # Runs independently at 04:00 UTC
+    # Runs independently daily at 04:00 UTC
     - cron: '0 4 * * *'
   workflow_dispatch:
 
@@ -25,7 +25,7 @@ jobs:
         with:
           ref: gaming
 
-      - name: Free up disk space (recommended for bootc builds)
+      - name: Free up disk space
         run: |
           sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc
 
