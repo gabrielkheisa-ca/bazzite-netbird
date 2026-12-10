@@ -1,0 +1,31 @@
+name: Build and Update Gaming
+
+on:
+  push:
+    branches:
+      - gaming
+  schedule:
+    # Runs independently at 04:00 UTC
+    - cron: '0 4 * * *'
+  workflow_dispatch:
+
+jobs:
+  build-gaming:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      packages: write
+    steps:
+      - name: Checkout gaming
+        uses: actions/checkout@v4
+        with:
+          ref: gaming
+
+      # --- YOUR UPDATE & BUILD STEPS FOR :gaming ---
+
+      - name: Push automated updates to gaming
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add .
+          git diff --quiet && git diff --staged --quiet || (git commit -m "chore: automated update (gaming)" && git push origin gaming)
