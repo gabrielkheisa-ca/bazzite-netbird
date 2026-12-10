@@ -1,0 +1,31 @@
+name: Build and Update Latest
+
+on:
+  push:
+    branches:
+      - master
+  schedule:
+    # Runs independently at 02:00 UTC
+    - cron: '0 2 * * *'
+  workflow_dispatch:
+
+jobs:
+  build-latest:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      packages: write
+    steps:
+      - name: Checkout master
+        uses: actions/checkout@v4
+        with:
+          ref: master
+
+      # --- YOUR UPDATE & BUILD STEPS FOR :latest ---
+
+      - name: Push automated updates to master
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add .
+          git diff --quiet && git diff --staged --quiet || (git commit -m "chore: automated update (latest)" && git push origin master)
