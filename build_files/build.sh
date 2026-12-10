@@ -8,7 +8,12 @@ dnf5 remove -y \
     lutris \
     gamescope \
     gamescope-libs \
+    terra-gamescope \
+    terra-gamescope-libs.x86_64 \
+    terra-gamescope-libs.i686 \
     mangohud \
+    terra-mangohud.x86_64 \
+    terra-mangohud.i686 \
     gnome-rounded-blur \
     bazzite-logos || true
 
